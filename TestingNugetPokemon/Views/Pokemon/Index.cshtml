@@ -1,0 +1,77 @@
+﻿@model List<PokeNugetDPG.Models.Pokemon>
+
+@{
+    ViewData["Title"] = "Galería de Cartas Pokémon";
+}
+
+<h2 class="text-center my-4">Galería de Cartas Pokémon</h2>
+
+<div class="row mb-4 justify-content-center">
+    <div class="col-md-6">
+        <form method="get" asp-action="Index" class="d-flex">
+            <input type="text"
+                   name="terminoBusqueda"
+                   class="form-control me-2"
+                   placeholder="Buscar Pokémon por nombre..."
+                   value="@ViewData["FiltroActual"]" />
+
+            <button type="submit" class="btn btn-primary">Buscar</button>
+
+            @if (ViewData["FiltroActual"] != null && !string.IsNullOrEmpty(ViewData["FiltroActual"].ToString()))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary ms-2">Limpiar</a>
+            }
+        </form>
+    </div>
+</div>
+<div class="row">
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="alert alert-warning text-center">
+                No se encontraron resultados. Intenta con otro nombre.
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var pokemon in Model)
+        {
+            <div class="col-md-4 col-sm-6 mb-4 d-flex align-items-stretch">
+                <div class="card shadow-sm" style="width: 100%;">
+
+                    @if (!string.IsNullOrEmpty(pokemon.Imagen))
+                    {
+                        <img class="card-img-top p-3" src="@pokemon.Imagen" alt="Imagen de @pokemon.Name" style="max-height: 400px; object-fit: contain;">
+                    }
+                    else
+                    {
+                        <div class="p-3 text-center text-muted">
+                            <span>Sin imagen disponible</span>
+                        </div>
+                    }
+
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">@pokemon.Name</h5>
+                        <p class="card-text">
+                            <span class="badge bg-success">HP @pokemon.Propiedades.Puntos</span>
+                            <span class="badge bg-secondary">@pokemon.Propiedades.Type</span>
+                        </p>
+                    </div>
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <strong>Rareza:</strong> @(string.IsNullOrEmpty(pokemon.Rarity) ? "Desconocida" : pokemon.Rarity)
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Evoluciona de:</strong> @(string.IsNullOrEmpty(pokemon.Propiedades.Evolves_From) ? "-" : pokemon.Propiedades.Evolves_From)
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Evoluciona a:</strong> @(string.IsNullOrEmpty(pokemon.Propiedades.Evalves_To) ? "-" : pokemon.Propiedades.Evalves_To)
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        }
+    }
+</div>
